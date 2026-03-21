@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Predictor</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f1923; color: white; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; padding: 40px 20px; box-sizing: border-box; }
+        .container { background-color: #1f2731; padding: 40px; border-radius: 8px; border-top: 5px solid #ff4655; width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: #ff4655; margin-bottom: 25px; text-transform: uppercase; letter-spacing: 2px; }
+
+        .team-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .field-group { display: flex; flex-direction: column; }
+
+        label { display: block; margin: 12px 0 5px; font-weight: bold; color: #ccc; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.5px; }
+        .field-group label { margin-top: 0; }
+
+        input, select { width: 100%; padding: 10px; box-sizing: border-box; background: #2c353f; border: 1px solid #444; color: white; border-radius: 4px; font-size: 0.9em; }
+        input:focus, select:focus { outline: none; border-color: #ff4655; }
+        select option { background: #2c353f; }
+
+        .section-divider { border: none; border-top: 1px solid #2c353f; margin: 18px 0 6px; }
+
+        button { width: 100%; background-color: #ff4655; color: white; border: none; padding: 12px; margin-top: 20px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; border-radius: 4px; transition: background 0.2s; font-size: 0.95em; }
+        button:hover { background-color: #d63845; }
+
+        .error { color: #ff4655; text-align: center; margin-top: 15px; font-weight: bold; font-size: 0.9em; }
+
+        .result-box { margin-top: 25px; text-align: center; border-top: 1px solid #444; padding-top: 20px; }
+        .result-meta { font-size: 0.75em; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 4px; }
+        .winner { font-size: 2em; font-weight: bold; color: #ff4655; margin: 6px 0 4px; letter-spacing: 1px; }
+        .confidence { color: #888; font-size: 0.9em; margin-bottom: 4px; }
+        .agents-used { color: #666; font-size: 0.78em; margin-top: 4px; }
+
+        .explanation-box { margin-top: 18px; padding-top: 15px; border-top: 1px solid #2c353f; text-align: left; }
+        .explanation-title { font-size: 1em; font-weight: bold; color: #ccc; margin-bottom: 10px; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+        .explanation-item { font-size: 0.85em; color: #aaa; margin-bottom: 5px; padding-left: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Match Protocol</h2>
+        <form method="post">
+
+            <!-- Team names -->
+            <div class="team-row">
+                <div class="field-group">
+                    <label>Team 1 Name</label>
+                    <input type="text" name="team1" value="{{ t1_echo }}" placeholder="e.g. Sentinels" required>
+                </div>
+                <div class="field-group">
+                    <label>Team 2 Name</label>
+                    <input type="text" name="team2" value="{{ t2_echo }}" placeholder="e.g. Fnatic" required>
+                </div>
+            </div>
+
+            <!-- Agent selection -->
+            <hr class="section-divider">
+            <div class="team-row">
+                <div class="field-group">
+                    <label>Team 1 Agent</label>
+                    <select name="t1_agent">
+                        {% for agent in known_agents %}
+                            <option value="{{ agent }}" {% if t1_agent_echo == agent %}selected{% endif %}>{{ agent }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label>Team 2 Agent</label>
+                    <select name="t2_agent">
+                        {% for agent in known_agents %}
+                            <option value="{{ agent }}" {% if t2_agent_echo == agent %}selected{% endif %}>{{ agent }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Map -->
+            <hr class="section-divider">
+            <label>Map Selection</label>
+            <select name="map_name">
+                {% for map in known_maps %}
+                    <option value="{{ map }}" {% if map_text == map %}selected{% endif %}>{{ map }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Predict Winner</button>
+        </form>
+
+        {% if error_text %}
+            <div class="error">{{ error_text }}</div>
+        {% endif %}
+
+        {% if prediction_text %}
+            <div class="result-box">
+                <div class="result-meta">Map: {{ map_text }}</div>
+                <div class="winner">{{ prediction_text }}</div>
+                <div class="confidence">{{ confidence_text }}</div>
+                {% if t1_agent_echo and t2_agent_echo %}
+                    <div class="agents-used">{{ t1_echo }} playing {{ t1_agent_echo }} &nbsp;|&nbsp; {{ t2_echo }} playing {{ t2_agent_echo }}</div>
+                {% endif %}
+
+                {% if explanation %}
+                <div class="explanation-box">
+                    <div class="explanation-title">AI Analysis</div>
+                    {% for item in explanation %}
+                        <div class="explanation-item">{{ item }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>
